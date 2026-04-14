@@ -1,0 +1,297 @@
+#include "chip8.hpp"
+#include <cstddef>
+
+unsigned char fontset[80] =
+{ 
+  0xF0, 0x90, 0x90, 0x90, 0xF0, // 0
+  0x20, 0x60, 0x20, 0x20, 0x70, // 1
+  0xF0, 0x10, 0xF0, 0x80, 0xF0, // 2
+  0xF0, 0x10, 0xF0, 0x10, 0xF0, // 3
+  0x90, 0x90, 0xF0, 0x10, 0x10, // 4
+  0xF0, 0x80, 0xF0, 0x10, 0xF0, // 5
+  0xF0, 0x80, 0xF0, 0x90, 0xF0, // 6
+  0xF0, 0x10, 0x20, 0x40, 0x40, // 7
+  0xF0, 0x90, 0xF0, 0x90, 0xF0, // 8
+  0xF0, 0x90, 0xF0, 0x10, 0xF0, // 9
+  0xF0, 0x90, 0xF0, 0x90, 0x90, // A
+  0xE0, 0x90, 0xE0, 0x90, 0xE0, // B
+  0xF0, 0x80, 0x80, 0x80, 0xF0, // C
+  0xE0, 0x90, 0x90, 0x90, 0xE0, // D
+  0xF0, 0x80, 0xF0, 0x80, 0xF0, // E
+  0xF0, 0x80, 0xF0, 0x80, 0x80  // F
+};
+
+void Chip8::initialize() {
+    pc = 0x200;     // pc starts at 0x200 (where the program starts)
+    opcode = 0;
+    I = 0;
+    sp = 0;
+
+    // clear display
+    for (int i = 0; i < 64 * 32; ++i) {
+        gfx[i] = 0;
+    }
+
+    // clear stack, registers, and keys
+    for (int i = 0; i < 16; ++i) {
+        stack[i] = 0;
+        V[i] = 0;
+        key[i] = 0;
+    }
+
+    // clear memory
+    for (int i = 0; i < 4096; ++i) {
+        memory[i] = 0;
+    }
+
+    // load fontset
+    for (int i = 0; i < 80; ++i) {
+        memory[i + 0x50] = fontset[i];
+    }
+}
+
+void Chip8::loadGame(const char * path) {
+    
+}
+
+void Chip8::emulateCycle() {
+
+    // fetch opcode
+    opcode = memory[pc] << 8 | memory[pc + 1];
+    pc += 2;
+
+    // extract nibbles
+    unsigned short P = (opcode & 0xF000) >> 12;
+    unsigned short X = (opcode & 0x0F00) >> 8;
+    unsigned short Y = (opcode & 0x00F0) >> 4;
+    unsigned short N = opcode & 0x000F;
+    unsigned short NN = opcode & 0x00FF;
+    unsigned short NNN = opcode & 0x0FFF;
+
+    // decode/execute opcode
+    switch (P) {
+
+        // 0x00E_
+        case 0x0:
+            switch (N) {
+
+                // 0x00E0: clear screen
+                case (0x0):
+                    for (int i = 0; i < 64 * 32; ++i) {
+                        gfx[i] = 0;
+                    }
+                    break;
+
+                // 0x00EE: return from subroutine
+                case (0xE):
+                    // todo
+                    break;
+            }
+            break;
+
+        // 0x1NNN: jump to NNN
+        case 0x1:
+            pc = NNN;
+            break;
+        
+        // 0x2NNN: call subroutine at NNN
+        case 0x2:
+            // todo
+            break;
+
+        // 0x3XNN: skips instruction if VX == NN
+        case 0x3:
+            // todo
+            break;
+
+        // 0x4XNN: skips instruction if VX != NN
+        case 0x4:
+            // todo
+            break;
+        
+        // 0x5XY0: skips instruction if VX == VY
+        case 0x5:
+            // todo
+            break;
+
+        // 0x6XNN: sets VX to NN
+        case 0x6:
+            V[X] = NN;
+            break;
+
+        // 0x7XNN: adds NN to VX
+        case 0x7:
+             V[X] += NN;
+            break;
+
+        // 0x8XY_
+        case 0x8:
+            switch (N) {
+                
+                // 0x8XY0: sets VX to VY
+                case 0x0:
+                    // todo
+                    break;
+
+                // 0x8XY1: sets VX to the bitwise OR of VX and VY
+                case 0x1:
+                    // todo
+                    break;
+
+                // 0x8XY2: sets VX to the bitwise AND of VX and VY
+                case 0x2:
+                    // todo
+                    break;
+
+                // 0x8XY3: sets VX to the bitwise XOR of VX and VY
+                case 0x3:
+                    // todo
+                    break;
+
+                // 0x8XY4: sets VX to VX + VY
+                case 0x4:
+                    // todo
+                    break;
+
+                // 0x8XY5: sets VX to VX - VY
+                case 0x5:
+                    // todo
+                    break;
+
+                // 0x8XY6: shifts VX one bit to the right
+                case 0x6:
+                    // todo
+                    break;
+
+                // 0x8XY7: sets VX to VY - VX
+                case 0x7:
+                    // todo
+                    break;
+
+                // 0x8XYE: shifts VX one bit to the left
+                case 0xE:
+                    // todo
+                    break;
+            }
+            break;
+
+        // 0x9XY0: skips instruction if VX != VY
+        case 0x9:
+            // todo
+            break;
+
+        // 0xANNN: sets index register to NNN
+        case 0xA:
+            I = NNN;
+            break;
+
+        // 0xBNNN: jump to address NN with offset V0
+        case 0xB:
+            // todo
+            break;
+
+        // 0xCXNN: sets VX to the bitwise AND of a random number and NN
+        case 0xC:
+            // todo
+            break;
+
+        // 0xDXYN: draws a sprite N pixels tall from the index register at coordinates (VX, VY)
+        case 0xD:
+        {
+            unsigned char x = V[X] % 64;
+            unsigned char y = V[Y] % 32;
+
+            V[0xF] = 0;
+
+            for (int ypos = 0; ypos < N; ++ypos) {
+                if (y + ypos >= 32) {
+                    break;
+                }
+                unsigned char pixel = memory[I + ypos];
+
+                for (int xpos = 0; xpos < 8; ++xpos) {
+                    if (x + xpos >= 64) {
+                        break;
+                    }
+
+                    if ((pixel & (0x80 >> xpos)) == 1) {
+
+                        if (gfx[((x + xpos) * 64) + y + ypos] == 1) {
+                            V[0xF] = 1;
+                        }
+                        gfx[((x + xpos) * 64) + y + ypos] ^= 1;
+                    }
+                }
+            }
+            break;
+        }
+
+        // 0xEX__
+        case 0xE:
+            switch (NN) {
+
+                // 0xEX9E: skip instruction if the key in VX is pressed
+                case 0x9E:
+                    // todo
+                    break;
+
+                // 0xEX9E: skip instruction if the key in VX is not pressed
+                case 0xA1:
+                    // todo
+                    break;
+            }
+            break;
+
+        // 0xFX__
+        case 0xF:
+            switch (NN) {
+
+                // 0xFX07: sets VX to the value of the delay timer
+                case 0x07:
+                    // todo
+                    break;
+
+                // 0xFX0A: stops executing instructions until a key is pressed
+                case 0x0A:
+                    // todo
+                    break;
+
+                // 0xFX15: sets delay timer to the value of the VX
+                case 0x15:
+                    // todo
+                    break;
+
+                // 0xFX18: sets sound timer to the value of the VX
+                case 0x18:
+                    // todo
+                    break;
+
+                // 0xFX1E: adds VX to the index register
+                case 0x1E:
+                    // todo
+                    break;
+
+                // 0xFX29: sets index register to the value of the character in VX
+                case 0x29:
+                    // todo
+                    break;
+
+                // 0xFX33: stores the three decimal digits of VX starting at the index register
+                case 0x33:
+                    // todo
+                    break;
+
+                 // 0xFX55: stores V0 to VX in memory starting at the index register
+                case 0x55:
+                    // todo
+                    break;
+
+                 // 0xFX65: loads the values starting at the index register into V0 to VX
+                case 0x65:
+                    // todo
+                    break;
+            }
+            break;
+            
+    }
+}
