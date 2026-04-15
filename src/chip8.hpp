@@ -1,3 +1,5 @@
+#include <stack>
+
 class Chip8 {
 private:
     unsigned char memory[4096];         // 4 kB memory (4096 bytes)
@@ -8,8 +10,7 @@ private:
 
     unsigned short opcode;              // current opcode (2 bytes)
 
-    unsigned short stack[16];           // holds current location before jumping
-    unsigned short sp;                  // stack pointer, next position in stack
+    std::stack<unsigned short> stack;   // holds current location before jumping
 
     unsigned char delay_timer;          // decremented at 60hz until 0
     unsigned char sound_timer;          // decremented at 60hz until 0 (plays beep if not 0)

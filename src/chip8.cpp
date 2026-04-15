@@ -7,6 +7,7 @@ const unsigned int FONTSET_START_ADDRESS = 0x50;
 const unsigned int FONTSET_SIZE = 80;
 const unsigned int WIDTH = 64;
 const unsigned int HEIGHT = 32;
+const unsigned int F = 0xF;
 
 unsigned char fontset[80] =
 { 
@@ -32,7 +33,6 @@ void Chip8::initialize() {
     pc = START_ADDRESS;     // pc starts at 0x200 (where the program starts)
     opcode = 0;
     I = 0;
-    sp = 0;
     drawFlag = false;
 
     // clear display
@@ -40,11 +40,15 @@ void Chip8::initialize() {
         gfx[i] = 0;
     }
 
-    // clear stack, registers, and keys
+    // clear registers and keys
     for (int i = 0; i < 16; ++i) {
-        stack[i] = 0;
         V[i] = 0;
         key[i] = 0;
+    }
+
+    // clear stack
+    while (!stack.empty()) {
+        stack.pop();
     }
 
     // clear memory
@@ -56,6 +60,9 @@ void Chip8::initialize() {
     for (unsigned int i = 0; i < FONTSET_SIZE; ++i) {
         memory[FONTSET_START_ADDRESS + i] = fontset[i];
     }
+
+    // seed random number generator
+    std::srand(NULL);
 }
 
 bool Chip8::loadGame(const char* path) {
@@ -115,7 +122,11 @@ void Chip8::emulateCycle() {
 
                 // 0x00EE: return from subroutine
                 case (0xE):
-                    // todo
+                    if (stack.size() == 0) {
+                        throw std::underflow_error("Stack is empty, nothing to return to.");
+                    }
+                    pc = stack.top();
+                    stack.pop();
                     break;
             }
             break;
@@ -127,22 +138,32 @@ void Chip8::emulateCycle() {
         
         // 0x2NNN: call subroutine at NNN
         case 0x2:
-            // todo
+            if (stack.size() >= 16) {
+                throw std::overflow_error("Maximum stack limit exceeded.");
+            }
+            stack.push(pc);
+            pc = NNN;
             break;
 
         // 0x3XNN: skips instruction if VX == NN
         case 0x3:
-            // todo
+            if (V[X] == NN) {
+                pc += 2;
+            }
             break;
 
         // 0x4XNN: skips instruction if VX != NN
         case 0x4:
-            // todo
+            if (V[X] != NN) {
+                pc += 2;
+            }
             break;
         
         // 0x5XY0: skips instruction if VX == VY
         case 0x5:
-            // todo
+            if (V[X] == V[Y]) {
+                pc += 2;
+            }
             break;
 
         // 0x6XNN: sets VX to NN
@@ -161,54 +182,72 @@ void Chip8::emulateCycle() {
                 
                 // 0x8XY0: sets VX to VY
                 case 0x0:
-                    // todo
+                    V[X] = V[Y];
                     break;
 
                 // 0x8XY1: sets VX to the bitwise OR of VX and VY
                 case 0x1:
-                    // todo
+                    V[X] |= V[Y];
                     break;
 
                 // 0x8XY2: sets VX to the bitwise AND of VX and VY
                 case 0x2:
-                    // todo
+                    V[X] &= V[Y];
                     break;
 
                 // 0x8XY3: sets VX to the bitwise XOR of VX and VY
                 case 0x3:
-                    // todo
+                    V[X] ^= V[Y];
                     break;
 
                 // 0x8XY4: sets VX to VX + VY
                 case 0x4:
-                    // todo
+                    V[F] = 0;
+                    if (V[X] + V[Y] < V[X]) {
+                        V[F] = 1;
+                    }
+                    V[X] += V[Y];
                     break;
 
                 // 0x8XY5: sets VX to VX - VY
                 case 0x5:
-                    // todo
+                    V[F] = 0;
+                    if (V[X] >= V[Y]) {
+                        V[F] = 1;
+                    }
+                    V[X] -= V[Y];
                     break;
 
                 // 0x8XY6: shifts VX one bit to the right
                 case 0x6:
-                    // todo
+                    V[X] = V[Y];
+                    V[F] = V[X] & 1;
+                    V[X] >>= 1;
                     break;
 
                 // 0x8XY7: sets VX to VY - VX
                 case 0x7:
-                    // todo
+                    V[F] = 0;
+                    if (V[Y] >= V[X]) {
+                        V[F] = 1;
+                    }
+                    V[X] = V[Y] - V[X];
                     break;
 
                 // 0x8XYE: shifts VX one bit to the left
                 case 0xE:
-                    // todo
+                    V[X] = V[Y];
+                    V[F] = V[X] & 1;
+                    V[X] <<= 1;
                     break;
             }
             break;
 
         // 0x9XY0: skips instruction if VX != VY
         case 0x9:
-            // todo
+            if (V[X] != V[Y]) {
+                pc += 2;
+            }
             break;
 
         // 0xANNN: sets index register to NNN
@@ -218,12 +257,12 @@ void Chip8::emulateCycle() {
 
         // 0xBNNN: jump to address NN with offset V0
         case 0xB:
-            // todo
+            pc = NNN + V[0];
             break;
 
         // 0xCXNN: sets VX to the bitwise AND of a random number and NN
         case 0xC:
-            // todo
+            V[X] = (std::rand() % 0xFF + 1) & NN;
             break;
 
         // 0xDXYN: draws a sprite N pixels tall from the index register at coordinates (VX, VY)
@@ -232,7 +271,7 @@ void Chip8::emulateCycle() {
             unsigned char x = V[X] % WIDTH;
             unsigned char y = V[Y] % HEIGHT;
 
-            V[0xF] = 0;
+            V[F] = 0;
 
             for (unsigned int ypos = 0; ypos < N; ++ypos) {
                 if (y + ypos >= HEIGHT) {
@@ -250,7 +289,7 @@ void Chip8::emulateCycle() {
                         const unsigned int index = ((y + ypos) * WIDTH) + (x + xpos);
 
                         if (gfx[index] == 1) {
-                            V[0xF] = 1;
+                            V[F] = 1;
                         }
                         gfx[index] ^= 1;
                     }
@@ -282,7 +321,7 @@ void Chip8::emulateCycle() {
 
                 // 0xFX07: sets VX to the value of the delay timer
                 case 0x07:
-                    // todo
+                    V[X] = delay_timer;
                     break;
 
                 // 0xFX0A: stops executing instructions until a key is pressed
@@ -292,37 +331,45 @@ void Chip8::emulateCycle() {
 
                 // 0xFX15: sets delay timer to the value of the VX
                 case 0x15:
-                    // todo
+                    delay_timer = V[X];
                     break;
 
                 // 0xFX18: sets sound timer to the value of the VX
                 case 0x18:
-                    // todo
+                    sound_timer = V[X];
                     break;
 
                 // 0xFX1E: adds VX to the index register
                 case 0x1E:
-                    // todo
+                    I += V[X];
                     break;
 
                 // 0xFX29: sets index register to the value of the character in VX
                 case 0x29:
-                    // todo
+                    I = FONTSET_START_ADDRESS + (V[X] & 0x0F);
                     break;
 
                 // 0xFX33: stores the three decimal digits of VX starting at the index register
                 case 0x33:
-                    // todo
+                    int current = V[X];
+                    for (int i = 2; i >= 0; --i) {
+                        memory[I + i] = current % 10;
+                        current /= 10;
+                    }
                     break;
 
                  // 0xFX55: stores V0 to VX in memory starting at the index register
                 case 0x55:
-                    // todo
+                    for (int i = 0; i <= X; ++i) {
+                        memory[I + i] = V[i];
+                    }
                     break;
 
                  // 0xFX65: loads the values starting at the index register into V0 to VX
                 case 0x65:
-                    // todo
+                    for (int i = 0; i <= X; ++i) {
+                        V[i] = memory[I + i];
+                    }
                     break;
             }
             break;

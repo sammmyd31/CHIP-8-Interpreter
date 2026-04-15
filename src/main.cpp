@@ -1,6 +1,3 @@
-// code derived from Will Usher's SDL 2.0 Tutorial
-// https://www.willusher.io/pages/sdl2/
-
 #include <iostream>
 #include <string>
 #include "chip8.hpp"
@@ -10,7 +7,6 @@
 int main(int argc, char **argv){
   Chip8 chip8;
   DisplaySDL display;
-  bool running = true;
 
   // setup rendering and input handling
   display.setupDisplay();
@@ -22,17 +18,13 @@ int main(int argc, char **argv){
     exit(1);
   }
 
-  while (running) {
+  while (true) {
 
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
       if (event.type == SDL_QUIT) {
-        running = false;
+        exit(0);
       }
-    }
-
-    if (!running) {
-      break;
     }
 
     // emulate one cycle
