@@ -1,5 +1,12 @@
 #include "chip8.hpp"
 #include <cstddef>
+#include <fstream>
+
+const unsigned int START_ADDRESS = 0x200;
+const unsigned int FONTSET_START_ADDRESS = 0x50;
+const unsigned int FONTSET_SIZE = 80;
+const unsigned int WIDTH = 64;
+const unsigned int HEIGHT = 32;
 
 unsigned char fontset[80] =
 { 
@@ -22,13 +29,14 @@ unsigned char fontset[80] =
 };
 
 void Chip8::initialize() {
-    pc = 0x200;     // pc starts at 0x200 (where the program starts)
+    pc = START_ADDRESS;     // pc starts at 0x200 (where the program starts)
     opcode = 0;
     I = 0;
     sp = 0;
+    drawFlag = false;
 
     // clear display
-    for (int i = 0; i < 64 * 32; ++i) {
+    for (unsigned int i = 0; i < WIDTH * HEIGHT; ++i) {
         gfx[i] = 0;
     }
 
@@ -45,13 +53,36 @@ void Chip8::initialize() {
     }
 
     // load fontset
-    for (int i = 0; i < 80; ++i) {
-        memory[i + 0x50] = fontset[i];
+    for (unsigned int i = 0; i < FONTSET_SIZE; ++i) {
+        memory[FONTSET_START_ADDRESS + i] = fontset[i];
     }
 }
 
-void Chip8::loadGame(const char * path) {
+bool Chip8::loadGame(const char* path) {
+    std::ifstream file(path, std::ios::binary | std::ios::ate);
     
+    if (!file.is_open()) {
+        return false;
+    }
+
+    // get size and create buffer
+    std::streamsize size = file.tellg();
+    char* buffer = new char[size];
+
+    // load rom into buffer
+    file.seekg(0, std::ios::beg);
+    file.read(buffer, size);
+	file.close();
+
+    // load buffer into memory
+    for (int i = 0; i < size; ++i)
+    {
+        memory[START_ADDRESS + i] = buffer[i];
+    }
+
+    delete[] buffer;
+
+    return true;
 }
 
 void Chip8::emulateCycle() {
@@ -77,7 +108,7 @@ void Chip8::emulateCycle() {
 
                 // 0x00E0: clear screen
                 case (0x0):
-                    for (int i = 0; i < 64 * 32; ++i) {
+                    for (unsigned int i = 0; i < WIDTH * HEIGHT; ++i) {
                         gfx[i] = 0;
                     }
                     break;
@@ -198,31 +229,34 @@ void Chip8::emulateCycle() {
         // 0xDXYN: draws a sprite N pixels tall from the index register at coordinates (VX, VY)
         case 0xD:
         {
-            unsigned char x = V[X] % 64;
-            unsigned char y = V[Y] % 32;
+            unsigned char x = V[X] % WIDTH;
+            unsigned char y = V[Y] % HEIGHT;
 
             V[0xF] = 0;
 
-            for (int ypos = 0; ypos < N; ++ypos) {
-                if (y + ypos >= 32) {
+            for (unsigned int ypos = 0; ypos < N; ++ypos) {
+                if (y + ypos >= HEIGHT) {
                     break;
                 }
                 unsigned char pixel = memory[I + ypos];
 
-                for (int xpos = 0; xpos < 8; ++xpos) {
-                    if (x + xpos >= 64) {
+                for (unsigned int xpos = 0; xpos < 8; ++xpos) {
+                    if (x + xpos >= WIDTH) {
                         break;
                     }
 
-                    if ((pixel & (0x80 >> xpos)) == 1) {
+                    if ((pixel & (0x80 >> xpos)) != 0) {
 
-                        if (gfx[((x + xpos) * 64) + y + ypos] == 1) {
+                        const unsigned int index = ((y + ypos) * WIDTH) + (x + xpos);
+
+                        if (gfx[index] == 1) {
                             V[0xF] = 1;
                         }
-                        gfx[((x + xpos) * 64) + y + ypos] ^= 1;
+                        gfx[index] ^= 1;
                     }
                 }
             }
+            drawFlag = true;
             break;
         }
 
@@ -292,6 +326,5 @@ void Chip8::emulateCycle() {
                     break;
             }
             break;
-            
     }
 }

@@ -11,8 +11,6 @@ private:
     unsigned short stack[16];           // holds current location before jumping
     unsigned short sp;                  // stack pointer, next position in stack
 
-
-
     unsigned char delay_timer;          // decremented at 60hz until 0
     unsigned char sound_timer;          // decremented at 60hz until 0 (plays beep if not 0)
 
@@ -23,5 +21,5 @@ public:
 
     void initialize();                  // initialize memory and registers
     void emulateCycle();                // one cycle of fetch/decode/execute
-    void loadGame(const char * path);   // load rom into memory
+    bool loadGame(const char * path);   // load rom into memory
 };
