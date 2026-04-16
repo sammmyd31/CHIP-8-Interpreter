@@ -13,7 +13,7 @@ int main(int argc, char **argv){
 
   // initialize and load rom
   chip8.initialize();
-  if (!chip8.loadGame("roms/2-ibm-logo.ch8")) {
+  if (!chip8.loadGame("tests/4-flags.ch8")) {
     printf("Rom could not be loaded: %s\n", "rom");
     exit(1);
   }

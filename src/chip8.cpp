@@ -62,7 +62,7 @@ void Chip8::initialize() {
     }
 
     // seed random number generator
-    std::srand(NULL);
+    std::srand(time(NULL));
 }
 
 bool Chip8::loadGame(const char* path) {
@@ -202,44 +202,52 @@ void Chip8::emulateCycle() {
 
                 // 0x8XY4: sets VX to VX + VY
                 case 0x4:
-                    V[F] = 0;
-                    if (V[X] + V[Y] < V[X]) {
-                        V[F] = 1;
-                    }
                     V[X] += V[Y];
+                    V[F] = V[X] < V[Y];
                     break;
 
                 // 0x8XY5: sets VX to VX - VY
                 case 0x5:
-                    V[F] = 0;
-                    if (V[X] >= V[Y]) {
-                        V[F] = 1;
-                    }
+                {
+                    unsigned char vx = V[X];
+                    unsigned char vy = V[Y];
                     V[X] -= V[Y];
+                    V[F] = vx >= vy ? 1 : 0;
                     break;
+                }
 
                 // 0x8XY6: shifts VX one bit to the right
                 case 0x6:
+                {
                     V[X] = V[Y];
-                    V[F] = V[X] & 1;
+                    unsigned char vf = V[X] & 1;
                     V[X] >>= 1;
-                    break;
+                    V[F] = vf;
+                    break;  
+                }
 
                 // 0x8XY7: sets VX to VY - VX
                 case 0x7:
-                    V[F] = 0;
-                    if (V[Y] >= V[X]) {
-                        V[F] = 1;
-                    }
+                {
+                    unsigned char vx = V[X];
+                    unsigned char vy = V[Y];
                     V[X] = V[Y] - V[X];
+                    V[F] = vy >= vx ? 1 : 0;
+                    break;
+                }
+                    V[X] = V[Y] - V[X];
+                    V[F] = V[Y] >= V[Y] - V[X] ? 1 : 0;
                     break;
 
                 // 0x8XYE: shifts VX one bit to the left
                 case 0xE:
+                {
                     V[X] = V[Y];
-                    V[F] = V[X] & 1;
+                    unsigned char vf = (V[X] >> 7) & 1;
                     V[X] <<= 1;
+                    V[F] = vf;
                     break;
+                }
             }
             break;
 
@@ -351,13 +359,15 @@ void Chip8::emulateCycle() {
 
                 // 0xFX33: stores the three decimal digits of VX starting at the index register
                 case 0x33:
+                {
                     int current = V[X];
                     for (int i = 2; i >= 0; --i) {
                         memory[I + i] = current % 10;
                         current /= 10;
                     }
                     break;
-
+                }
+                    
                  // 0xFX55: stores V0 to VX in memory starting at the index register
                 case 0x55:
                     for (int i = 0; i <= X; ++i) {
