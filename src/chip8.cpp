@@ -1,6 +1,7 @@
 #include "chip8.hpp"
 #include <cstddef>
 #include <fstream>
+#include <chrono>
 
 const unsigned int START_ADDRESS = 0x200;
 const unsigned int FONTSET_START_ADDRESS = 0x50;
@@ -63,6 +64,8 @@ void Chip8::initialize() {
 
     // seed random number generator
     std::srand(time(NULL));
+
+    
 }
 
 bool Chip8::loadGame(const char* path) {
@@ -313,12 +316,16 @@ void Chip8::emulateCycle() {
 
                 // 0xEX9E: skip instruction if the key in VX is pressed
                 case 0x9E:
-                    // todo
+                    if (key[V[X]] != 0) {
+                        pc += 2;
+                    }
                     break;
 
                 // 0xEX9E: skip instruction if the key in VX is not pressed
                 case 0xA1:
-                    // todo
+                    if (key[V[X]] == 0) {
+                        pc += 2;
+                    }
                     break;
             }
             break;
@@ -334,7 +341,14 @@ void Chip8::emulateCycle() {
 
                 // 0xFX0A: stops executing instructions until a key is pressed
                 case 0x0A:
-                    // todo
+                    pc -= 2;
+                    for (unsigned char i = 0; i < 16; ++i) {
+                        if (key[i] != 0) {
+                            pc += 2;
+                            V[X] = i;
+                            break;
+                        }
+                    }
                     break;
 
                 // 0xFX15: sets delay timer to the value of the VX
@@ -383,5 +397,15 @@ void Chip8::emulateCycle() {
                     break;
             }
             break;
+    }
+}
+
+void Chip8::updateTimers() {
+    if (delay_timer > 0) {
+        --delay_timer;
+    }
+    if (sound_timer > 0) {
+        // play beep
+        --sound_timer;
     }
 }

@@ -3,10 +3,16 @@
 #include "chip8.hpp"
 #include "display.hpp"
 #include <thread>
+#include <chrono>
 
 int main(int argc, char **argv){
   Chip8 chip8;
   DisplaySDL display;
+
+  const double targetHz = 60.0;
+  const double dt = 1.0 / targetHz;
+  double accumulator = 0;
+  auto previous = std::chrono::high_resolution_clock::now();
 
   // setup rendering and input handling
   display.setupDisplay();
@@ -19,6 +25,10 @@ int main(int argc, char **argv){
   }
 
   while (true) {
+    auto current = std::chrono::high_resolution_clock::now();
+    std::chrono::duration<double> frameTime = current - previous;
+    previous = current;
+    accumulator += frameTime.count();
 
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
@@ -38,8 +48,11 @@ int main(int argc, char **argv){
 
     // store input state (key press/release)
 
-    // slow down emulation
-    std::this_thread::sleep_for(std::chrono::microseconds(1200));
+    // update timers at 60hz
+    if (accumulator >= dt) {
+      chip8.updateTimers();
+      accumulator -= dt;
+    }
   }
 
   SDL_Quit();

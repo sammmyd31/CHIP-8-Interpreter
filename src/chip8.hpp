@@ -14,6 +14,7 @@ private:
 
     unsigned char delay_timer;          // decremented at 60hz until 0
     unsigned char sound_timer;          // decremented at 60hz until 0 (plays beep if not 0)
+    double timeElapsed;
 
     unsigned char key[16];              // hexadecimal keypad
 public:
@@ -23,4 +24,5 @@ public:
     void initialize();                  // initialize memory and registers
     void emulateCycle();                // one cycle of fetch/decode/execute
     bool loadGame(const char * path);   // load rom into memory
+    void updateTimers();                // decrement delay and sound timers
 };
