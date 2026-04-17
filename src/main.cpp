@@ -2,6 +2,7 @@
 #include <string>
 #include "chip8.hpp"
 #include "display.hpp"
+#include "config.hpp"
 #include <thread>
 #include <chrono>
 
@@ -9,36 +10,27 @@ int main(int argc, char **argv){
   Chip8 chip8;
   DisplaySDL display;
 
-  const double targetHz = 60.0;
-  const double dt = 1.0 / targetHz;
-  double accumulator = 0;
-  auto previous = std::chrono::high_resolution_clock::now();
-
   // setup rendering and input handling
   display.setupDisplay();
 
   // initialize and load rom
   chip8.initialize();
-  if (!chip8.loadGame("tests/4-flags.ch8")) {
+  if (!chip8.loadGame("tests/5-quirks.ch8")) {
     printf("Rom could not be loaded: %s\n", "rom");
     exit(1);
   }
 
   while (true) {
-    auto current = std::chrono::high_resolution_clock::now();
-    std::chrono::duration<double> frameTime = current - previous;
-    previous = current;
-    accumulator += frameTime.count();
+    auto frameStart = std::chrono::high_resolution_clock::now();
 
-    SDL_Event event;
-    while (SDL_PollEvent(&event)) {
-      if (event.type == SDL_QUIT) {
-        exit(0);
-      }
+    // event handling
+    display.handleEvents(chip8.keys);
+
+    chip8.updateTimers();
+
+    for (int i = 0; i < INSTRUCTION_PER_FRAME; ++i) {
+      chip8.emulateCycle();
     }
-
-    // emulate one cycle
-    chip8.emulateCycle();
 
     // update screen
     if (chip8.drawFlag) {
@@ -46,12 +38,13 @@ int main(int argc, char **argv){
       chip8.drawFlag = false;
     }
 
-    // store input state (key press/release)
-
-    // update timers at 60hz
-    if (accumulator >= dt) {
-      chip8.updateTimers();
-      accumulator -= dt;
+    auto frameEnd = std::chrono::high_resolution_clock::now();
+    double elapsed = std::chrono::duration<double, std::milli>(frameEnd - frameStart).count();
+    if (elapsed < DT_TIME) {
+      Uint32 delayMs = static_cast<Uint32>(DT_TIME - elapsed);
+      if (delayMs > 0) {
+        SDL_Delay(delayMs);
+      }
     }
   }
 

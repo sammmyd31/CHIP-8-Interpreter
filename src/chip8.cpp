@@ -3,14 +3,8 @@
 #include <fstream>
 #include <chrono>
 
-const unsigned int START_ADDRESS = 0x200;
-const unsigned int FONTSET_START_ADDRESS = 0x50;
-const unsigned int FONTSET_SIZE = 80;
-const unsigned int WIDTH = 64;
-const unsigned int HEIGHT = 32;
-const unsigned int F = 0xF;
 
-unsigned char fontset[80] =
+unsigned char fontset[FONTSET_SIZE] =
 { 
   0xF0, 0x90, 0x90, 0x90, 0xF0, // 0
   0x20, 0x60, 0x20, 0x20, 0x70, // 1
@@ -31,7 +25,7 @@ unsigned char fontset[80] =
 };
 
 void Chip8::initialize() {
-    pc = START_ADDRESS;     // pc starts at 0x200 (where the program starts)
+    pc = PROG_START_ADDRESS;
     opcode = 0;
     I = 0;
     drawFlag = false;
@@ -44,7 +38,7 @@ void Chip8::initialize() {
     // clear registers and keys
     for (int i = 0; i < 16; ++i) {
         V[i] = 0;
-        key[i] = 0;
+        keys[i] = 0;
     }
 
     // clear stack
@@ -59,7 +53,7 @@ void Chip8::initialize() {
 
     // load fontset
     for (unsigned int i = 0; i < FONTSET_SIZE; ++i) {
-        memory[FONTSET_START_ADDRESS + i] = fontset[i];
+        memory[FONTSET_ADDRESS + i] = fontset[i];
     }
 
     // seed random number generator
@@ -87,12 +81,22 @@ bool Chip8::loadGame(const char* path) {
     // load buffer into memory
     for (int i = 0; i < size; ++i)
     {
-        memory[START_ADDRESS + i] = buffer[i];
+        memory[PROG_START_ADDRESS + i] = buffer[i];
     }
 
     delete[] buffer;
 
     return true;
+}
+
+void Chip8::updateTimers() {
+    if (delay_timer > 0) {
+        --delay_timer;
+    }
+    if (sound_timer > 0) {
+        // play beep
+        --sound_timer;
+    }
 }
 
 void Chip8::emulateCycle() {
@@ -108,6 +112,8 @@ void Chip8::emulateCycle() {
     unsigned short N = opcode & 0x000F;
     unsigned short NN = opcode & 0x00FF;
     unsigned short NNN = opcode & 0x0FFF;
+
+    unsigned char F = 0xF;
 
     // decode/execute opcode
     switch (P) {
@@ -191,16 +197,19 @@ void Chip8::emulateCycle() {
                 // 0x8XY1: sets VX to the bitwise OR of VX and VY
                 case 0x1:
                     V[X] |= V[Y];
+                    V[F] = 0;
                     break;
 
                 // 0x8XY2: sets VX to the bitwise AND of VX and VY
                 case 0x2:
                     V[X] &= V[Y];
+                    V[F] = 0;
                     break;
 
                 // 0x8XY3: sets VX to the bitwise XOR of VX and VY
                 case 0x3:
                     V[X] ^= V[Y];
+                    V[F] = 0;
                     break;
 
                 // 0x8XY4: sets VX to VX + VY
@@ -316,14 +325,14 @@ void Chip8::emulateCycle() {
 
                 // 0xEX9E: skip instruction if the key in VX is pressed
                 case 0x9E:
-                    if (key[V[X]] != 0) {
+                    if (keys[V[X]] != 0) {
                         pc += 2;
                     }
                     break;
 
                 // 0xEX9E: skip instruction if the key in VX is not pressed
                 case 0xA1:
-                    if (key[V[X]] == 0) {
+                    if (keys[V[X]] == 0) {
                         pc += 2;
                     }
                     break;
@@ -343,7 +352,7 @@ void Chip8::emulateCycle() {
                 case 0x0A:
                     pc -= 2;
                     for (unsigned char i = 0; i < 16; ++i) {
-                        if (key[i] != 0) {
+                        if (keys[i] != 0) {
                             pc += 2;
                             V[X] = i;
                             break;
@@ -368,7 +377,7 @@ void Chip8::emulateCycle() {
 
                 // 0xFX29: sets index register to the value of the character in VX
                 case 0x29:
-                    I = FONTSET_START_ADDRESS + (V[X] & 0x0F);
+                    I = FONTSET_ADDRESS + (V[X] & 0x0F);
                     break;
 
                 // 0xFX33: stores the three decimal digits of VX starting at the index register
@@ -384,28 +393,18 @@ void Chip8::emulateCycle() {
                     
                  // 0xFX55: stores V0 to VX in memory starting at the index register
                 case 0x55:
-                    for (int i = 0; i <= X; ++i) {
-                        memory[I + i] = V[i];
+                    for (int i = 0; i <= X; ++i, ++I) {
+                        memory[I] = V[i];
                     }
                     break;
 
                  // 0xFX65: loads the values starting at the index register into V0 to VX
                 case 0x65:
-                    for (int i = 0; i <= X; ++i) {
-                        V[i] = memory[I + i];
+                    for (int i = 0; i <= X; ++i, ++I) {
+                        V[i] = memory[I];
                     }
                     break;
             }
             break;
-    }
-}
-
-void Chip8::updateTimers() {
-    if (delay_timer > 0) {
-        --delay_timer;
-    }
-    if (sound_timer > 0) {
-        // play beep
-        --sound_timer;
     }
 }

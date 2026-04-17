@@ -1,4 +1,5 @@
 #include <SDL.h>
+#include "config.hpp"
 
 class DisplaySDL {
 private:
@@ -7,5 +8,6 @@ private:
     SDL_Texture* sdlTexture;
 public:
     void setupDisplay();
+    void handleEvents(unsigned char* keys);
     void draw(const unsigned char* gfx);
 };

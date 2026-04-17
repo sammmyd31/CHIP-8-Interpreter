@@ -2,9 +2,24 @@
 #include <SDL.h>
 #include <cstdint>
 
-const unsigned int WIDTH  = 64;
-const unsigned int HEIGHT = 32;
-const unsigned int SCALE = 10;
+unsigned char keymap[NUM_KEYS] = {
+  SDLK_x,
+  SDLK_1,
+  SDLK_2,
+  SDLK_3,
+  SDLK_q,
+  SDLK_w,
+  SDLK_e,
+  SDLK_a,
+  SDLK_s,
+  SDLK_d,
+  SDLK_z,
+  SDLK_c,
+  SDLK_4,
+  SDLK_r,
+  SDLK_f,
+  SDLK_v,
+};
 
 void DisplaySDL::setupDisplay() {
     if (SDL_Init(SDL_INIT_EVERYTHING) < 0) {
@@ -29,7 +44,36 @@ void DisplaySDL::setupDisplay() {
     sdlTexture = SDL_CreateTexture(renderer,
             SDL_PIXELFORMAT_ARGB8888,
             SDL_TEXTUREACCESS_STREAMING,
-            64, 32);
+            WIDTH, HEIGHT);
+}
+
+void DisplaySDL::handleEvents(unsigned char* keys) {
+    SDL_Event event;
+    while (SDL_PollEvent(&event)) {
+
+      // quit
+      if (event.type == SDL_QUIT) {
+        exit(0);
+      }
+
+      // store key press
+      if (event.type == SDL_KEYDOWN) {
+        for (int i = 0; i < NUM_KEYS; ++i) {
+          if (event.key.keysym.sym == keymap[i]) {
+            keys[i] = 1;
+          }
+        }
+      }
+
+      // store key release
+      if (event.type == SDL_KEYUP) {
+        for (int i = 0; i < NUM_KEYS; ++i) {
+          if (event.key.keysym.sym == keymap[i]) {
+            keys[i] = 0;
+          }
+        }
+      }
+    }
 }
 
 void DisplaySDL::draw(const unsigned char* gfx) {
@@ -40,7 +84,7 @@ void DisplaySDL::draw(const unsigned char* gfx) {
         pixels[i] = gfx[i] ? 0xFFFFFFFF : 0xFF000000;
     }
 
-    SDL_UpdateTexture(sdlTexture, NULL, pixels, 64 * sizeof(Uint32));
+    SDL_UpdateTexture(sdlTexture, NULL, pixels, WIDTH * sizeof(Uint32));
 
     SDL_RenderClear(renderer);
     SDL_RenderCopy(renderer, sdlTexture, NULL, NULL);
