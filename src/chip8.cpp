@@ -99,6 +99,10 @@ void Chip8::updateTimers() {
     }
 }
 
+void Chip8::setPrevKeys() {
+    std::copy(std::begin(keys), std::end(keys), std::begin(prev_keys));
+}
+
 void Chip8::emulateCycle() {
 
     // fetch opcode
@@ -348,13 +352,14 @@ void Chip8::emulateCycle() {
                     V[X] = delay_timer;
                     break;
 
-                // 0xFX0A: stops executing instructions until a key is pressed
+                // 0xFX0A: stops executing instructions until a key is released
                 case 0x0A:
                     pc -= 2;
-                    for (unsigned char i = 0; i < 16; ++i) {
-                        if (keys[i] != 0) {
+                    for (unsigned char i = 0; i < NUM_KEYS; ++i) {
+                        if (prev_keys[i] == 1 && keys[i] == 0) {
                             pc += 2;
                             V[X] = i;
+                            prev_keys[i] = 0;
                             break;
                         }
                     }

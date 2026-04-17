@@ -8,7 +8,6 @@ private:
     SDL_Texture* sdlTexture;
 public:
     DisplaySDL();
-    ~DisplaySDL();
 
     void handleEvents(unsigned char* keys);
     void draw(const unsigned char* gfx);

@@ -32,7 +32,7 @@ DisplaySDL::DisplaySDL() {
             SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
             WIDTH * SCALE, HEIGHT * SCALE, SDL_WINDOW_SHOWN
     );
-    if (window == NULL){
+    if (window == NULL) {
         printf("Window could not be created! SDL_Error: %s\n",
                 SDL_GetError());
         exit(2);
