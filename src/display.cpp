@@ -21,7 +21,7 @@ unsigned char keymap[NUM_KEYS] = {
   SDLK_v,
 };
 
-void DisplaySDL::setupDisplay() {
+DisplaySDL::DisplaySDL() {
     if (SDL_Init(SDL_INIT_EVERYTHING) < 0) {
         printf("SDL could not initialize! SDL_Error: %s\n", SDL_GetError());
         exit(1);

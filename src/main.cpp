@@ -7,14 +7,14 @@
 #include <chrono>
 
 int main(int argc, char **argv){
-  Chip8 chip8;
-  DisplaySDL display;
 
-  // setup rendering and input handling
-  display.setupDisplay();
+  // initialize emulator
+  Chip8 chip8 = Chip8();
 
-  // initialize and load rom
-  chip8.initialize();
+  // setup rendering
+  DisplaySDL display = DisplaySDL();
+
+  // load rom
   if (!chip8.loadGame("tests/5-quirks.ch8")) {
     printf("Rom could not be loaded: %s\n", "rom");
     exit(1);
@@ -26,8 +26,10 @@ int main(int argc, char **argv){
     // event handling
     display.handleEvents(chip8.keys);
 
+    // update timers once at 60hz
     chip8.updateTimers();
 
+    // 8 instructions executed per second (~500hz)
     for (int i = 0; i < INSTRUCTION_PER_FRAME; ++i) {
       chip8.emulateCycle();
     }
@@ -38,6 +40,11 @@ int main(int argc, char **argv){
       chip8.drawFlag = false;
     }
 
+    // emulator is run at 60hz: delay timers update independently of CPU
+    // delay timers are updated at 60hz
+    // CPU runs at 500hz, approx 8 instructions per second
+    // wait until next frame
+    // essentially, execute instructions in a burst at the start of the frame, wait until frame is over, repeat
     auto frameEnd = std::chrono::high_resolution_clock::now();
     double elapsed = std::chrono::duration<double, std::milli>(frameEnd - frameStart).count();
     if (elapsed < DT_TIME) {

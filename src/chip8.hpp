@@ -21,7 +21,9 @@ public:
 
     unsigned char keys[NUM_KEYS];        // hexadecimal keypad
 
-    void initialize();                  // initialize memory and registers
+    Chip8();                            // initialize memory and registers
+    ~Chip8();
+    
     void emulateCycle();                // one cycle of fetch/decode/execute
     bool loadGame(const char * path);   // load rom into memory
     void updateTimers();                // decrement delay and sound timers

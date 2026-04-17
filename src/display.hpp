@@ -7,7 +7,9 @@ private:
     SDL_Renderer* renderer;
     SDL_Texture* sdlTexture;
 public:
-    void setupDisplay();
+    DisplaySDL();
+    ~DisplaySDL();
+
     void handleEvents(unsigned char* keys);
     void draw(const unsigned char* gfx);
 };

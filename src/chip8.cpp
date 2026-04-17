@@ -24,7 +24,7 @@ unsigned char fontset[FONTSET_SIZE] =
   0xF0, 0x80, 0xF0, 0x80, 0x80  // F
 };
 
-void Chip8::initialize() {
+Chip8::Chip8() {
     pc = PROG_START_ADDRESS;
     opcode = 0;
     I = 0;
