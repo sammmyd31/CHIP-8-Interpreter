@@ -14,7 +14,18 @@ const char* test_roms[8] {
   "tests/5-quirks.ch8",
   "tests/6-keypad.ch8",
   "tests/7-beep.ch8",
-  "tests/8-scrolling.ch8",
+  "tests/test_opcode.ch8",
+};
+
+const char* roms[8] {
+  "roms/flightrunner.ch8",
+  "roms/glitchGhost.ch8",
+  "roms/Pong [Paul Vervalin, 1990].ch8",
+  "roms/RPS.ch8",
+  "roms/snake.ch8",
+  "roms/Space Invaders [David Winter].ch8",
+  "roms/Tetris [Fran Dachille, 1991].ch8",
+  "roms/Tic-Tac-Toe [David Winter].ch8",
 };
 
 int main(int argc, char **argv){
@@ -26,7 +37,7 @@ int main(int argc, char **argv){
   DisplaySDL display = DisplaySDL();
 
   // load rom
-  if (!chip8.loadGame(test_roms[std::stoi(argv[1]) - 1])) {
+  if (!chip8.loadGame(roms[std::stoi(argv[1]) - 1])) {
     printf("Rom could not be loaded: %s\n", "rom");
     exit(1);
   }
@@ -34,6 +45,7 @@ int main(int argc, char **argv){
   while (true) {
     auto frameStart = std::chrono::high_resolution_clock::now();
 
+    // set previous key press array before getting new input
     chip8.setPrevKeys();
 
     // event handling

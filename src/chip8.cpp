@@ -31,8 +31,10 @@ Chip8::Chip8() {
     drawFlag = false;
 
     // clear display
-    for (unsigned int i = 0; i < WIDTH * HEIGHT; ++i) {
-        gfx[i] = 0;
+    for (int r = 0; r < HEIGHT; ++r) {
+        for (int c = 0; c < WIDTH; ++c) {
+            gfx[r][c] = 0;
+        }
     }
 
     // clear registers and keys
@@ -128,8 +130,10 @@ void Chip8::emulateCycle() {
 
                 // 0x00E0: clear screen
                 case (0x0):
-                    for (unsigned int i = 0; i < WIDTH * HEIGHT; ++i) {
-                        gfx[i] = 0;
+                    for (int r = 0; r < HEIGHT; ++r) {
+                        for (int c = 0; c < WIDTH; ++c) {
+                            gfx[r][c] = 0;
+                        }
                     }
                     break;
 
@@ -310,12 +314,10 @@ void Chip8::emulateCycle() {
 
                     if ((pixel & (0x80 >> xpos)) != 0) {
 
-                        const unsigned int index = ((y + ypos) * WIDTH) + (x + xpos);
-
-                        if (gfx[index] == 1) {
+                        if (gfx[y + ypos][x + xpos] == 1) {
                             V[F] = 1;
                         }
-                        gfx[index] ^= 1;
+                        gfx[y + ypos][x + xpos] ^= 1;
                     }
                 }
             }
@@ -411,5 +413,7 @@ void Chip8::emulateCycle() {
                     break;
             }
             break;
+        default:
+            printf("Unknown opcode: 0x%04X\n", opcode);
     }
 }

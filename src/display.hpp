@@ -10,5 +10,5 @@ public:
     DisplaySDL();
 
     void handleEvents(unsigned char* keys);
-    void draw(const unsigned char* gfx);
+    void draw(const unsigned char (&gfx)[HEIGHT][WIDTH]);
 };

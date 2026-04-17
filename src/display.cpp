@@ -76,12 +76,14 @@ void DisplaySDL::handleEvents(unsigned char* keys) {
     }
 }
 
-void DisplaySDL::draw(const unsigned char* gfx) {
+void DisplaySDL::draw(const unsigned char (&gfx)[HEIGHT][WIDTH]) {
     uint32_t pixels[WIDTH * HEIGHT];
 
     // sets pixels to white (1) or black (0)
-    for (unsigned int i = 0; i < WIDTH * HEIGHT; ++i) {
-        pixels[i] = gfx[i] ? 0xFFFFFFFF : 0xFF000000;
+    for (int r = 0; r < HEIGHT; ++r) {
+      for (int c = 0; c < WIDTH; ++c) {
+        pixels[(r * WIDTH) + c] = gfx[r][c] ? 0xFFFFFFFF : 0xFF000000;
+      }
     }
 
     SDL_UpdateTexture(sdlTexture, NULL, pixels, WIDTH * sizeof(Uint32));
