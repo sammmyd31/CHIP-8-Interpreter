@@ -24,6 +24,12 @@ unsigned char fontset[FONTSET_SIZE] =
   0xF0, 0x80, 0xF0, 0x80, 0x80  // F
 };
 
+struct Clear {
+    void operator()(unsigned char &n) const {
+        n = 0;
+    }
+};
+
 Chip8::Chip8() {
     pc = PROG_START_ADDRESS;
     opcode = 0;
@@ -32,9 +38,7 @@ Chip8::Chip8() {
 
     // clear display
     for (int r = 0; r < HEIGHT; ++r) {
-        for (int c = 0; c < WIDTH; ++c) {
-            gfx[r][c] = 0;
-        }
+        std::for_each(std::begin(gfx[r]), std::end(gfx[r]), Clear());
     }
 
     // clear registers and keys
@@ -49,9 +53,7 @@ Chip8::Chip8() {
     }
 
     // clear memory
-    for (int i = 0; i < 4096; ++i) {
-        memory[i] = 0;
-    }
+    std::for_each(std::begin(memory), std::end(memory), Clear());
 
     // load fontset
     for (unsigned int i = 0; i < FONTSET_SIZE; ++i) {
@@ -131,9 +133,7 @@ void Chip8::emulateCycle() {
                 // 0x00E0: clear screen
                 case (0x0):
                     for (int r = 0; r < HEIGHT; ++r) {
-                        for (int c = 0; c < WIDTH; ++c) {
-                            gfx[r][c] = 0;
-                        }
+                        std::for_each(std::begin(gfx[r]), std::end(gfx[r]), Clear());
                     }
                     break;
 
