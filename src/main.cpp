@@ -6,41 +6,52 @@
 #include <thread>
 #include <chrono>
 
-const char* test_roms[8] {
-  "tests/1-chip8-logo.ch8",
-  "tests/2-ibm-logo.ch8",
-  "tests/3-corax+.ch8",
-  "tests/4-flags.ch8",
-  "tests/5-quirks.ch8",
-  "tests/6-keypad.ch8",
-  "tests/7-beep.ch8",
-  "tests/test_opcode.ch8",
-};
-
-const char* roms[8] {
+const char* roms[6] {
   "roms/flightrunner.ch8",
-  "roms/glitchGhost.ch8",
-  "roms/Pong [Paul Vervalin, 1990].ch8",
+  "roms/Pong (alt).ch8",
   "roms/RPS.ch8",
   "roms/snake.ch8",
-  "roms/Space Invaders [David Winter].ch8",
+  "roms/Tank.ch8",
   "roms/Tetris [Fran Dachille, 1991].ch8",
-  "roms/Tic-Tac-Toe [David Winter].ch8",
+};
+
+const char* rom_names[6] {
+  "Flight Runner",
+  "Pong",
+  "Rock, Paper, Scissors",
+  "Snake",
+  "Tank",
+  "Tetris",
 };
 
 int main(int argc, char **argv){
 
+  // get user input
+  const int rom_count = sizeof(roms) / sizeof(roms[0]);
+
+  std::cout << "Enter a selection:" << std::endl;
+  for (int i = 0; i < rom_count; ++i) {
+    std::cout << "[" << (i + 1) << "] " << rom_names[i] << std::endl;
+  }
+  
+  int selection;
+  while (!(std::cin >> selection) || selection <= 0 || selection > rom_count) {
+    std::cout << "Invalid selction. Please try again." << std::endl;
+    std::cin.clear();
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+  }
+
   // initialize emulator
   Chip8 chip8 = Chip8();
 
-  // setup rendering
-  DisplaySDL display = DisplaySDL();
-
   // load rom
-  if (!chip8.loadGame(roms[std::stoi(argv[1]) - 1])) {
+  if (!chip8.loadGame(roms[selection - 1])) {
     printf("Rom could not be loaded: %s\n", "rom");
     exit(1);
   }
+
+  // setup rendering
+  DisplaySDL display = DisplaySDL();
 
   try {
     while (true) {

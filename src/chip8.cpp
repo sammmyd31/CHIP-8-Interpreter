@@ -290,7 +290,7 @@ void Chip8::emulateCycle() {
 
         // 0xCXNN: sets VX to the bitwise AND of a random number and NN
         case 0xC:
-            V[X] = (std::rand() % 0xFF + 1) & NN;
+            V[X] = (std::rand() % (0xFF + 1)) & NN;
             break;
 
         // 0xDXYN: draws a sprite N pixels tall from the index register at coordinates (VX, VY)
@@ -384,7 +384,7 @@ void Chip8::emulateCycle() {
 
                 // 0xFX29: sets index register to the value of the character in VX
                 case 0x29:
-                    I = FONTSET_ADDRESS + (V[X] & 0x0F);
+                    I = FONTSET_ADDRESS + ((V[X] & 0x0F) * 5);
                     break;
 
                 // 0xFX33: stores the three decimal digits of VX starting at the index register
