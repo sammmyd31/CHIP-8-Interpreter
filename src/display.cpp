@@ -47,13 +47,26 @@ DisplaySDL::DisplaySDL() {
             WIDTH, HEIGHT);
 }
 
-void DisplaySDL::handleEvents(unsigned char* keys) {
+  DisplaySDL::~DisplaySDL() {
+    if (sdlTexture != NULL) {
+      SDL_DestroyTexture(sdlTexture);
+    }
+    if (renderer != NULL) {
+      SDL_DestroyRenderer(renderer);
+    }
+    if (window != NULL) {
+      SDL_DestroyWindow(window);
+    }
+    SDL_Quit();
+  }
+
+bool DisplaySDL::handleEvents(unsigned char* keys) {
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
 
       // quit
       if (event.type == SDL_QUIT) {
-        exit(0);
+        return false;
       }
 
       // store key press
@@ -74,6 +87,8 @@ void DisplaySDL::handleEvents(unsigned char* keys) {
         }
       }
     }
+    
+    return true;
 }
 
 void DisplaySDL::draw(const unsigned char (&gfx)[HEIGHT][WIDTH]) {

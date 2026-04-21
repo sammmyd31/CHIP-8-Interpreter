@@ -1,5 +1,6 @@
 #include <iostream>
 #include <string>
+#include <limits>
 #include "chip8.hpp"
 #include "display.hpp"
 #include "config.hpp"
@@ -54,14 +55,18 @@ int main(int argc, char **argv){
   DisplaySDL display = DisplaySDL();
 
   try {
-    while (true) {
+    bool running = true;
+    while (running) {
       auto frameStart = std::chrono::high_resolution_clock::now();
 
       // set previous key press array before getting new input
       chip8.setPrevKeys();
 
       // event handling
-      display.handleEvents(chip8.keys);
+      if (!display.handleEvents(chip8.keys)) {
+        running = false;
+        break;
+      }
 
       // update timers once at 60hz
       chip8.updateTimers();
@@ -94,8 +99,6 @@ int main(int argc, char **argv){
   } catch (const std::exception& e) {
     std::cerr << "Error encountered: " << e.what() << std::endl;
   }
-
-  SDL_Quit();
-
+  
   return 0;
 }

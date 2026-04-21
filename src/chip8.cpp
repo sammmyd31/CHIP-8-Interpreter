@@ -63,7 +63,8 @@ Chip8::Chip8() {
     // seed random number generator
     std::srand(time(NULL));
 
-    
+    delay_timer = 0;
+    sound_timer = 0;
 }
 
 bool Chip8::loadGame(const char* path) {
