@@ -7,25 +7,25 @@
 #include <thread>
 #include <chrono>
 
-const char* roms[6] {
-  "roms/flightrunner.ch8",
-  "roms/Pong (alt).ch8",
-  "roms/RPS.ch8",
-  "roms/snake.ch8",
-  "roms/Tank.ch8",
-  "roms/Tetris [Fran Dachille, 1991].ch8",
-};
-
-const char* rom_names[6] {
-  "Flight Runner",
-  "Pong",
-  "Rock, Paper, Scissors",
-  "Snake",
-  "Tank",
-  "Tetris",
-};
-
 int main(int argc, char **argv){
+
+  const char* roms[6] {
+    "roms/flightrunner.ch8",
+    "roms/Pong (alt).ch8",
+    "roms/RPS.ch8",
+    "roms/snake.ch8",
+    "roms/Tank.ch8",
+    "roms/Tetris [Fran Dachille, 1991].ch8",
+  };
+
+  const char* rom_names[6] {
+    "Flight Runner",
+    "Pong",
+    "Rock, Paper, Scissors",
+    "Snake",
+    "Tank",
+    "Tetris",
+  };
 
   // get user input
   const int rom_count = sizeof(roms) / sizeof(roms[0]);

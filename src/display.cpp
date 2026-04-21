@@ -2,25 +2,6 @@
 #include <SDL.h>
 #include <cstdint>
 
-unsigned char keymap[NUM_KEYS] = {
-  SDLK_x,
-  SDLK_1,
-  SDLK_2,
-  SDLK_3,
-  SDLK_q,
-  SDLK_w,
-  SDLK_e,
-  SDLK_a,
-  SDLK_s,
-  SDLK_d,
-  SDLK_z,
-  SDLK_c,
-  SDLK_4,
-  SDLK_r,
-  SDLK_f,
-  SDLK_v,
-};
-
 DisplaySDL::DisplaySDL() {
     if (SDL_Init(SDL_INIT_EVERYTHING) < 0) {
         printf("SDL could not initialize! SDL_Error: %s\n", SDL_GetError());
@@ -87,7 +68,7 @@ bool DisplaySDL::handleEvents(unsigned char* keys) {
         }
       }
     }
-    
+
     return true;
 }
 
