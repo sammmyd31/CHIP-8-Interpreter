@@ -42,42 +42,46 @@ int main(int argc, char **argv){
     exit(1);
   }
 
-  while (true) {
-    auto frameStart = std::chrono::high_resolution_clock::now();
+  try {
+    while (true) {
+      auto frameStart = std::chrono::high_resolution_clock::now();
 
-    // set previous key press array before getting new input
-    chip8.setPrevKeys();
+      // set previous key press array before getting new input
+      chip8.setPrevKeys();
 
-    // event handling
-    display.handleEvents(chip8.keys);
+      // event handling
+      display.handleEvents(chip8.keys);
 
-    // update timers once at 60hz
-    chip8.updateTimers();
+      // update timers once at 60hz
+      chip8.updateTimers();
 
-    // set number instructions executed per frame (~500-1000hz)
-    for (int i = 0; i < INSTRUCTIONS_PER_FRAME; ++i) {
-      chip8.emulateCycle();
-    }
+      // set number instructions executed per frame (~500-1000hz)
+      for (int i = 0; i < INSTRUCTIONS_PER_FRAME; ++i) {
+        chip8.emulateCycle();
+      }
 
-    // update screen
-    if (chip8.drawFlag) {
-      display.draw(chip8.gfx);
-      chip8.drawFlag = false;
-    }
+      // update screen
+      if (chip8.drawFlag) {
+        display.draw(chip8.gfx);
+        chip8.drawFlag = false;
+      }
 
-    // emulator is run at 60hz: delay timers update independently of CPU
-    // delay timers are updated at 60hz
-    // CPU runs at 500-1000hz (no formal speed), approx 8-15 instructions per frame
-    // wait until next frame
-    // essentially, execute instructions in a burst at the start of the frame, wait until frame is over, repeat
-    auto frameEnd = std::chrono::high_resolution_clock::now();
-    double elapsed = std::chrono::duration<double, std::milli>(frameEnd - frameStart).count();
-    if (elapsed < DT_TIME) {
-      Uint32 delayMs = static_cast<Uint32>(DT_TIME - elapsed);
-      if (delayMs > 0) {
-        SDL_Delay(delayMs);
+      // emulator is run at 60hz: delay timers update independently of CPU
+      // delay timers are updated at 60hz
+      // CPU runs at 500-1000hz (no formal speed), approx 8-15 instructions per frame
+      // wait until next frame
+      // essentially, execute instructions in a burst at the start of the frame, wait until frame is over, repeat
+      auto frameEnd = std::chrono::high_resolution_clock::now();
+      double elapsed = std::chrono::duration<double, std::milli>(frameEnd - frameStart).count();
+      if (elapsed < DT_TIME) {
+        Uint32 delayMs = static_cast<Uint32>(DT_TIME - elapsed);
+        if (delayMs > 0) {
+          SDL_Delay(delayMs);
+        }
       }
     }
+  } catch (const std::exception& e) {
+    std::cerr << "Error encountered: " << e.what() << std::endl;
   }
 
   SDL_Quit();

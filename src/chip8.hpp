@@ -18,7 +18,7 @@ private:
 
     unsigned char prev_keys[NUM_KEYS];  // holds state of keys on the previous frame (for releases)
 public:
-    unsigned char gfx[HEIGHT][WIDTH];  // 64x32 pixel display
+    unsigned char gfx[HEIGHT][WIDTH];   // 64x32 pixel display
     bool drawFlag;                      // whether to draw this cycle
 
     unsigned char keys[NUM_KEYS];       // hexadecimal keypad
