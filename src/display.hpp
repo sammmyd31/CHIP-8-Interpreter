@@ -3,10 +3,6 @@
 
 class DisplaySDL {
 private:
-    SDL_Window* window;
-    SDL_Renderer* renderer;
-    SDL_Texture* sdlTexture;
-
     SDL_Keycode keymap[NUM_KEYS] {
         SDLK_x,
         SDLK_1,
@@ -26,6 +22,9 @@ private:
         SDLK_v,
     };
 
+    SDL_Window* window;
+    SDL_Renderer* renderer;
+    SDL_Texture* sdlTexture;
 public:
     DisplaySDL();
     ~DisplaySDL();
