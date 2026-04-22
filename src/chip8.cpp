@@ -235,9 +235,6 @@ void Chip8::emulateCycle() {
                     V[F] = vy >= vx ? 1 : 0;
                     break;
                 }
-                    V[X] = V[Y] - V[X];
-                    V[F] = V[Y] >= V[Y] - V[X] ? 1 : 0;
-                    break;
 
                 // 0x8XYE: shifts VX one bit to the left
                 case 0xE:
